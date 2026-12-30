@@ -15,9 +15,6 @@
     "lib/font_mini.py",
     "lib/font_small.py",
     "lib/font_large.py",
-    "lib/ai_agent.py",
-    "lib/cmd.py",
-    "lib/patches.py",
-    "lib/filemanager.py"
+    "lib/patches.py"
   ]
 }

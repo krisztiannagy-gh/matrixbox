@@ -1,5 +1,9 @@
 # MatrixBOX
 
+## About this fork
+
+This is Krisztian Nagy's fork of MatrixBOX, used as the base for Linieno. System 0.990 removes functions that anyone on the same Wi-Fi could use without a password (code runner, web terminal, AI chat, file manager, settings dump) and locks the update address. See [docs/security-0.990.md](docs/security-0.990.md) and [docs/CHANGELOG-system.md](docs/CHANGELOG-system.md).
+
 This is the official source code for the [MatrixBOX][matrixbox.app] firmware,
 the OS running on the device. In addition to the firmware, this also contains
 all official apps for the device, including the "Departures" app by [T-skylt].

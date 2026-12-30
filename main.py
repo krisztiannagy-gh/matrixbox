@@ -16,6 +16,14 @@ if "apps" in os.listdir():
     try: os.rmdir("apps")
     except: pass
 
+# Security 0.990: the code runner, web terminal, file manager and AI chat were removed.
+# The installer never deletes files, so their old copies (and the previous version file)
+# are removed here. Each try is cheap and does nothing once the file is gone.
+for _old in ("lib/ai_agent.py", "lib/cmd.py", "lib/filemanager.py",
+             "system_prompt.md", "ai_log.json", "v0.989"):
+    try: os.remove("/" + _old)
+    except: pass
+
 def show_logo():
     readonly = "#" if storage.getmount("/").readonly else ""
     pprint(readonly + "MatrixBOX(", line=0, color="yellow", hr="¨", _refresh=False, overlay=True)
