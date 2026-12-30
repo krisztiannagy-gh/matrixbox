@@ -58,5 +58,11 @@
   "commit": "45a741b6dbfe56841955b44b4b6b122aef60c8bd",
   "title": "Departures 0.995 — London Underground skin",
   "notes": "dep-0.995.md"
+ },
+ {
+  "tag": "system-v0.990",
+  "commit": "e6f26a3f3652696332efa84866bf686a4b0594a0",
+  "title": "System 0.990 — security release",
+  "notes": "sys-0.990.md"
  }
 ]
