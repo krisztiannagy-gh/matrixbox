@@ -64,5 +64,11 @@
   "commit": "e6f26a3f3652696332efa84866bf686a4b0594a0",
   "title": "System 0.990 — security release",
   "notes": "sys-0.990.md"
+ },
+ {
+  "tag": "departures-v0.996",
+  "commit": "f6fc4845494ccc9fb60c407eef38e6720ef890cb",
+  "title": "Departures 0.996 — HTTPS speed test",
+  "notes": "dep-0.996.md"
  }
 ]
