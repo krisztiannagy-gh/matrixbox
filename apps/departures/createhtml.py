@@ -1080,7 +1080,7 @@ def _https_run(request):
     if mode == "stop":
         https_test.stop()
         return _pa_json("{}")
-    return _pa_json(json.dumps(https_test.run(mode)))
+    return _pa_json(json.dumps(https_test.run(mode, request.params.get("roots", "all"))))
 
 @ampule.route("/pa", method="POST")
 def _pa_save(request):
