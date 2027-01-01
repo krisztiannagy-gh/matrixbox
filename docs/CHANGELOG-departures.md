@@ -3,6 +3,11 @@
 Builds of the official MatrixBOX Departures app (based on official v0.985, 15 Nov 2026) with Budapest/BKK support.
 Install/update from the box's **Apps** page with `repository_url` set to this fork. Restart the box after a new release so it sees the new version.
 
+## 0.996 — HTTPS speed test (2027-01-01)
+- **New temporary page `/pa/https`:** measures how long requests to linieno.com stop the board: unencrypted, encrypted with a new connection, encrypted with a connection kept open. Nothing else changes. Loaded only when opened (7 KB on the box).
+
+Update from the box's **Apps** page (restart the box first so it sees the new version).
+
 ## 0.995 — London Underground skin (2026-11-20)
 - **New skin: London Underground** (needs London Underground skin v1, which downloads when you pick it). Its settings block: *Long station names* (scroll or cut), *Hide trains to* (destinations of the other direction), and the *Line* and *Direction* shown when there are no trains.
 - The station's *Direction* dropdown is hidden while this skin is active: T-Skylt sends no direction for London, so it has no effect there.
