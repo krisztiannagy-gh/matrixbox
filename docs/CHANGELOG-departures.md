@@ -3,6 +3,11 @@
 Builds of the official MatrixBOX Departures app (based on official v0.985, 15 Nov 2026) with Budapest/BKK support.
 Install/update from the box's **Apps** page with `repository_url` set to this fork. Restart the box after a new release so it sees the new version.
 
+## 0.997 — HTTPS speed test: certificate fix (2027-01-01)
+- The test page `/pa/https` brings its own list of certificate authorities (`https_roots.txt`, 17 KB), because the firmware refused linieno.com's certificate (`OSError -12288`). It also reports which authority signed it. Certificates are still checked.
+
+Update from the box's **Apps** page (restart the box first so it sees the new version).
+
 ## 0.996 — HTTPS speed test (2027-01-01)
 - **New temporary page `/pa/https`:** measures how long requests to linieno.com stop the board: unencrypted, encrypted with a new connection, encrypted with a connection kept open. Nothing else changes. Loaded only when opened (7 KB on the box).
 

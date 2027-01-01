@@ -70,5 +70,11 @@
   "commit": "f6fc4845494ccc9fb60c407eef38e6720ef890cb",
   "title": "Departures 0.996 — HTTPS speed test",
   "notes": "dep-0.996.md"
+ },
+ {
+  "tag": "departures-v0.997",
+  "commit": "16e8ad8863c4dcb8fb2e796d397a278c17617572",
+  "title": "Departures 0.997 — HTTPS speed test: certificate fix",
+  "notes": "dep-0.997.md"
  }
 ]
