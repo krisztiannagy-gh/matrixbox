@@ -13,7 +13,13 @@ MODES = ("http", "https", "keep")
 TIMEOUT = 10
 MAX_BYTES = 40000
 
+# The box's firmware doesn't accept the authority that signs linieno.com, so the test
+# brings its own list: the public roots of all four authorities Cloudflare uses.
+ROOTS = ("google", "letsencrypt", "sslcom", "sectigo")
+
 _ctx = None
+_ctx_set = None
+_pem = None                  # must stay in memory: read again for each connection
 _kept = None                 # connection kept open between calls
 _buf = bytearray(1024)
 
@@ -28,14 +34,27 @@ def _system_free():
     except Exception:
         return None
 
-def _open(mode):
-    global _ctx
+def _context(roots):
+    """Encryption settings that trust one authority, or all four with "all"."""
+    global _ctx, _ctx_set, _pem
+    if _ctx is None or _ctx_set != roots:
+        import ssl
+        pem, use = [], False
+        with open("https_roots.txt") as f:
+            for line in f:
+                if line.startswith("## "): use = roots in ("all", line[3:].strip())
+                elif use: pem.append(line)
+        _pem = "".join(pem)
+        _ctx = ssl.create_default_context()           # still checks certificate and name
+        _ctx.load_verify_locations(cadata=_pem)
+        _ctx_set = roots
+    return _ctx
+
+def _open(mode, roots):
     s = pool.socket(pool.AF_INET, pool.SOCK_STREAM)
     try:
         if mode != "http":
-            import ssl
-            if _ctx is None: _ctx = ssl.create_default_context()      # checks the certificate
-            s = _ctx.wrap_socket(s, server_hostname=HOST)
+            s = _context(roots).wrap_socket(s, server_hostname=HOST)
         s.settimeout(TIMEOUT)
         s.connect((HOST, 80 if mode == "http" else 443))
     except Exception:
@@ -82,11 +101,14 @@ def _drop():
         except Exception: pass
         _kept = None
 
-def run(mode):
+def run(mode, roots="all"):
     """One request. Times in ms: connecting, waiting for the answer, total."""
     global _kept
-    if mode not in MODES: return {"error": "unknown mode"}
+    if mode not in MODES or roots not in ROOTS + ("all",): return {"error": "unknown mode"}
     if mode != "keep": _drop()
+    if mode != "http":
+        try: _context(roots)                          # reading the list doesn't count as network time
+        except Exception as e: return {"mode": mode, "error": "list: %s %s" % (type(e).__name__, e)}
     gc.collect()                                      # so a clean-up doesn't count as network time
     out = {"mode": mode, "mem": gc.mem_free() // 1024 if hasattr(gc, "mem_free") else None, "sys": _system_free()}
     s = None
@@ -94,7 +116,7 @@ def run(mode):
     try:
         s = _kept if mode == "keep" else None
         out["reused"] = s is not None
-        if s is None: s = _open(mode)
+        if s is None: s = _open(mode, roots)
         out["connect"] = _ms(t0)
         t1 = time.monotonic_ns()
         s.sendall(("GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: Linieno speed test\r\nConnection: %s\r\n\r\n"
@@ -116,7 +138,9 @@ def run(mode):
     return out
 
 def stop():
+    global _ctx, _ctx_set, _pem
     _drop()
+    _ctx = _ctx_set = _pem = None
     gc.collect()
 
 PAGE = """<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
@@ -130,9 +154,11 @@ PAGE = """<!doctype html><meta charset="utf-8"><meta name="viewport" content="wi
 const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const plan=[["http","Unencrypted, new connection",8,2],["https","Encrypted, new connection",8,2],["keep","Encrypted, connection kept open",8,2],["keep","Encrypted, kept open, 20 s pause",3,20]];
 const mid=a=>{a=[...a].sort((x,y)=>x-y);return a[a.length>>1]};
-async function one(m){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
- try{const r=await fetch("/pa/https?mode="+m,{method:"POST",signal:c.signal});return await r.json()}catch(e){return{error:"page: "+e.message}}finally{clearTimeout(t)}}
-$("go").onclick=async()=>{$("go").disabled=true;$("out").hidden=$("cp").hidden=true;const txt=["HTTPS speed test, "+new Date().toISOString()],raw=[];
+async function one(m,roots="all"){const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);
+ try{const r=await fetch("/pa/https?mode="+m+"&roots="+roots,{method:"POST",signal:c.signal});return await r.json()}catch(e){return{error:"page: "+e.message}}finally{clearTimeout(t)}}
+$("go").onclick=async()=>{$("go").disabled=true;$("out").hidden=$("cp").hidden=true;const txt=["HTTPS speed test, "+new Date().toISOString()],raw=[],by=[];
+ for(const a of ["google","letsencrypt","sslcom","sectigo"]){$("st").textContent="Who signed the certificate? "+a;await wait(1000);const x=await one("https",a);by.push(a+(x.error?" no ("+x.error+")":" YES"))}
+ txt.push("","Certificate signed by: "+by.join(", "));
  for(const [m,name,n,pause] of plan){const rs=[];for(let i=0;i<n;i++){$("st").textContent=name+" "+(i+1)+"/"+n;await wait(pause*1000);rs.push(await one(m))}
   const ok=rs.filter(r=>!r.error),f=k=>ok.map(r=>r[k]);
   txt.push("",name+": "+ok.length+" of "+n+" worked");
