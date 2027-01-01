@@ -1067,6 +1067,21 @@ def _pa_perf(request):
         lines.append("(statistics reset)")
     return (200, {"Cache-Control": "no-store"}, "<pre>" + "\n".join(lines) + "</pre>")
 
+# temporary: HTTPS speed test for the Linieno data server (https_test.py)
+@ampule.route("/pa/https")
+def _https_page(request):
+    import https_test
+    return (200, {"Cache-Control": "no-store"}, https_test.PAGE)
+
+@ampule.route("/pa/https", method="POST")
+def _https_run(request):
+    import https_test
+    mode = request.params.get("mode", "")
+    if mode == "stop":
+        https_test.stop()
+        return _pa_json("{}")
+    return _pa_json(json.dumps(https_test.run(mode)))
+
 @ampule.route("/pa", method="POST")
 def _pa_save(request):
     import pa
